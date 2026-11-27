@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROSETTA - 서울 올림픽공원 장미광장</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'DungGeunMo';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    :root {
+      --bg-dark: #1b111e;
+      --bg-grid: #291a2e;
+      --panel-bg: #fff8f9;
+      --panel-sub: #ffe8ed;
+      --ink: #221426;
+      --rose-main: #d92648;
+      --rose-dark: #99132d;
+      --gold: #ffcf40;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(45deg, var(--bg-grid) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--bg-grid) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--bg-grid) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--bg-grid) 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+      font-family: 'DungGeunMo', monospace;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .rpg-window {
+      background: var(--panel-bg);
+      border: 4px solid var(--ink);
+      box-shadow:
+        inset -4px -4px 0px #e6c8d0,
+        inset 4px 4px 0px #ffffff,
+        8px 8px 0px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1160px;
+      margin-top: 16px;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo-text {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 24px;
+      color: var(--rose-main);
+      text-shadow:
+        3px 0 0 var(--ink),
+        -2px 0 0 var(--ink),
+        0 3px 0 var(--ink),
+        0 -2px 0 var(--ink),
+        4px 4px 0 var(--gold);
+      letter-spacing: 3px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      font-family: 'DungGeunMo', monospace;
+      font-size: 15px;
+      padding: 8px 13px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: inset -3px -3px 0px #d4c4c8, 3px 3px 0px var(--ink);
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background: var(--panel-sub);
+    }
+
+    .tab-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: inset -1px -1px 0px #d4c4c8, 1px 1px 0px var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--rose-main);
+      color: #ffffff;
+      box-shadow: inset -3px -3px 0px var(--rose-dark), 3px 3px 0px var(--ink);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1160px;
+      margin: 14px 0 36px;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .map-container {
+      padding: 12px;
+      background: #140c17;
+    }
+
+    .ticker-bar {
+      background: var(--ink);
+      color: var(--gold);
+      border: 2px solid #4d3057;
+      margin-bottom: 10px;
+      height: 32px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 15px;
+      padding-left: 100%;
+      animation: marqueeLeft 40s linear infinite;
+    }
+
+    .ticker-bar:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeLeft {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 4px solid var(--ink);
+      overflow: hidden;
+      background: #4e7d2b;
+    }
+
+    canvas#roseCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .map-toolbar {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pixel-btn {
+      font-family: 'DungGeunMo', monospace;
+      font-size: 14px;
+      padding: 6px 11px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: inset -2px -2px 0px #d4c4c8, 2px 2px 0px var(--ink);
+      cursor: pointer;
+    }
+
+    .pixel-btn:hover {
+      background: var(--panel-sub);
+    }
+
+    .pixel-btn.active {
+      background: var(--rose-main);
+      color: #ffffff;
+      box-shadow: inset -2px -2px 0px var(--rose-dark), 2px 2px 0px var(--ink);
+    }
+
+    .pin-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+
+    .pin-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .map-pin:hover,
+    .map-pin.active {
+      transform: translate(-50%, -112%) scale(1.12);
+      z-index: 40;
+    }
+
+    .pin-body {
+      background: #1c1917;
+      color: #ffffff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      line-height: 1;
+      padding: 4px 5px 3px;
+      min-width: 21px;
+      text-align: center;
+      border: 1.5px solid #ffffff;
+      box-shadow: 1.5px 1.5px 0px rgba(0, 0, 0, 0.75);
+    }
+
+    .map-pin:hover .pin-body {
+      background: #3f3f46;
+      border-color: var(--gold);
+    }
+
+    .map-pin.active .pin-body {
+      background: var(--rose-main);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .pin-tip {
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #1c1917;
+    }
+
+    .map-pin.active .pin-tip {
+      border-top-color: var(--rose-main);
+    }
+
+    .pin-label {
+      margin-top: 1px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 0px 4px;
+      font-size: 10px;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.4);
+    }
+
+    .map-pin.active .pin-label {
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: bold;
+    }
+
+    .pin-layer.no-labels .pin-label {
+      display: none;
+    }
+
+    .garden-drawer {
+      padding: 20px 24px;
+      min-height: 280px;
+    }
+
+    .empty-garden-space {
+      min-height: 220px;
+      width: 100%;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 22px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .garden-num-badge {
+      background: var(--rose-main);
+      color: var(--gold);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      padding: 5px 8px;
+      border: 2px solid var(--ink);
+    }
+
+    .flower-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 24px;
+    }
+
+    .flower-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      box-shadow: inset -3px -3px 0px #f0dce1, 3px 3px 0px rgba(34, 20, 38, 0.25);
+      cursor: pointer;
+    }
+
+    .flower-row:hover {
+      background: var(--panel-sub);
+    }
+
+    .flower-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .flower-sprite-frame {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      background: #fdf2f5;
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .flower-sprite-frame img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .flower-name-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .flower-ko {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-link-btn {
+      font-family: 'DungGeunMo', monospace;
+      font-size: 13px;
+      padding: 6px 10px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .flower-row:hover .detail-link-btn {
+      background: var(--rose-main);
+      color: #ffffff;
+    }
+
+    .flower-detail-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-card {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .detail-photo-big {
+      width: 220px;
+      height: 170px;
+      background: #fdf2f5;
+      border: 3px solid var(--ink);
+      box-shadow: inset -4px -4px 0px #ebd1d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .detail-photo-big img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      padding: 12px;
+      font-size: 13px;
+      color: #5c3c4c;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .detail-flower-title {
+      margin: 0 0 10px 0;
+      font-size: 24px;
+      color: var(--rose-main);
+    }
+
+    .detail-flower-desc {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: #fff9fa;
+      padding: 12px 14px;
+      border: 2px dashed #d4aeb7;
+    }
+
+    .subtab-box {
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .subtab-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 24px;
+      color: var(--rose-main);
+    }
+
+    .subtab-box p {
+      margin: 0 0 18px 0;
+      font-size: 16px;
+      color: #4a3545;
+    }
+
+    @media (max-width: 820px) {
+      .flower-list-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .logo-text { font-size: 20px; }
+      .pin-label { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="rpg-window">
+    <div class="logo-text">ROSETTA</div>
+    <nav class="nav-tabs" aria-label="주요 메뉴">
+      <button class="tab-btn active" data-tab="main" onclick="switchTab('main')">메인</button>
+      <button class="tab-btn" data-tab="event" onclick="switchTab('event')">이벤트</button>
+      <button class="tab-btn" data-tab="fortune" onclick="switchTab('fortune')">운세</button>
+      <button class="tab-btn" data-tab="game" onclick="switchTab('game')">게임</button>
+      <button class="tab-btn" data-tab="mygarden" onclick="switchTab('mygarden')">나만의 화단</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="mainView" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="rpg-window map-container">
+        <div class="ticker-bar" aria-label="장미 잡학사전">
+          <div class="ticker-track">
+            🌹 장미는 사실 나무 입니다!! (목본식물이라 줄기가 단단하게 목질화됩니다) &nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;
+            🌹 검은 장미로 불리는 품종은 실제로는 아주 짙은 암적색이나 자주색에 가깝습니다! &nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;
+            🌹 장미 열매(로즈힙)는 비타민 C 함량이 레몬보다 훨씬 높은 편으로 알려져 있습니다! &nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;
+            🌹 세계에서 가장 오래된 살아있는 장미 덩굴 중 하나는 독일 힐데스하임 대성당 벽에 천 년 넘게 자라고 있습니다!
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="roseCanvas" width="640" height="400"></canvas>
+          <div id="pinLayer" class="pin-layer"></div>
+        </div>
+
+        <div class="map-toolbar">
+          <div class="toolbar-group">
+            <button id="togglePinsBtn" class="pixel-btn active" onclick="togglePins()">핀 표시: ON</button>
+            <button id="toggleLabelsBtn" class="pixel-btn active" onclick="toggleLabels()">화단명: ON</button>
+          </div>
+          <div class="toolbar-group">
+            <button class="pixel-btn" onclick="stepGarden(-1)">◀ 이전 화단</button>
+            <button class="pixel-btn" onclick="stepGarden(1)">다음 화단 ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="rpg-window garden-drawer">
+        <div id="flowerListView">
+          <div class="drawer-header">
+            <h2 class="drawer-title">
+              <span class="garden-num-badge" id="drawerBadge">#01</span>
+              <span id="drawerGardenName">제우스화단</span>
+            </h2>
+          </div>
+          <div class="flower-list-grid" id="flowerListGrid"></div>
+        </div>
+
+        <div id="flowerDetailView" class="flower-detail-view">
+          <div class="drawer-header">
+            <h2 class="drawer-title">
+              <span class="garden-num-badge" id="detailGardenTag">제우스화단</span>
+              <span id="detailHeaderTitle">상세 정보</span>
+            </h2>
+            <button class="pixel-btn active" onclick="backToFlowerList()">← 화단 목록으로</button>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-photo-big" id="detailPhotoHolder"></div>
+            <div>
+              <h3 class="detail-flower-title" id="detailKoName"></h3>
+              <p class="detail-flower-desc" id="detailDesc"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="subView" class="rpg-window subtab-box" style="display:none;">
+      <h2 id="subTitle">이벤트</h2>
+      <p id="subDesc">해당 탭 콘텐츠를 준비 중입니다.</p>
+      <button class="pixel-btn active" onclick="switchTab('main')">메인 안내도로 돌아가기</button>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('roseCanvas');
+    const ctx = canvas.getContext('2d');
+    const pinLayer = document.getElementById('pinLayer');
+
+    let selectedGardenId = 1;
+    let pinsVisible = true;
+    let labelsVisible = true;
+    let tick = 0;
+
+    // 첨부해주신 픽셀 이미지 경로(같은 폴더에 파일 배치 시 연결) 및 CSV 기반 설명·URL
+    const FLOWERS = {
+      hinaarare: {
+        ko: "히나아라레",
+        en: "Hinaarare",
+        pixelImg: "./KakaoTalk_20261127_231230786_04.png",
+        desc: "무수한 잔가지가 옆으로 넓게 뻗어 내리며 귀엽고 작은 복숭아색 꽃을 피운다, 일본의 쌀튀김 과자라는 뜻이며, 자연풍의 정원에 어울린다. 2001년 기후 국제 콩쿠르 동상 수상",
+        url: "https://www.ksponco.or.kr/olympicpark/galleryImgView.es?bid=0022&list_no=992&seq=1&thumb_size=b"
+      },
+      lovelyFairy: {
+        ko: "러블리훼어리",
+        en: "Lovely Fairy",
+        pixelImg: "./KakaoTalk_20261127_231230786_05.png",
+        desc: "콤팩트한 수형을 유지하며 사계절 멋지게 진분홍 장미를 피운다. 수많은 꽃이 쉴 새 없이 피며, 가꾸기도 쉬워 대형화분에 키워도 좋다.",
+        url: "https://www.ksponco.or.kr/olympicpark/galleryImgView.es?bid=0022&list_no=993&seq=1&thumb_size=b"
+      },
+      aspirinRose: {
+        ko: "아스피린로즈",
+        en: "Aspirin Rose",
+        pixelImg: "./KakaoTalk_20261127_231230786_01.png",
+        desc: "약품인 아스피린의 이미지를 빌려 매우 건강한 꽃을 가지며, 3~5송이가 뭉쳐서 여러 번 핀다. 깨끗한 백색 꽃이 피어나는 모습 또한 순결하다. 기온이 낮을 때는 벚꽃색의 꽃이 피기도 한다. 1995년 ADR 수상",
+        url: "https://www.ksponco.or.kr/olympicpark/galleryImgView.es?bid=0022&list_no=994&seq=1&thumb_size=b"
+      },
+      georgeBest: {
+        ko: "조지베스트",
+        en: "George Best",
+        pixelImg: "./KakaoTalk_20261127_231230786_02.png",
+        desc: "북아일랜드의 전설적인 축구선수 조지베스트에게 바쳐진 꽃으로 선명한 레드 벨벳의 꽃이 15송이정도 핀다. 다른 장미들에 비해 작아서 소담한 꽃과 꽃잎이 더 눈에 띈다.",
+        url: "https://www.ksponco.or.kr/olympicpark/galleryImgView.es?bid=0022&list_no=995&seq=1&thumb_size=b"
+      },
+      goldenChappy: {
+        ko: "골든채피",
+        en: "Golden Chappy",
+        pixelImg: "./KakaoTalk_20261127_231230786_03.png",
+        desc: "작은 크기의 노란꽃이 물결모양으로 5~10송이 핀다. 차례로 핀 꽃이 가지 전체를 뒤덮은 모습은 마치 꽃의 카페트 같다. 꽃심은 황색이며 점점 끝으로 갈수록 희미해져 그라데이션을 느낄 수 있는 품종이다.",
+        url: "https://www.ksponco.or.kr/olympicpark/galleryImgView.es?bid=0022&list_no=999&seq=1&thumb_size=b"
+      },
+      albaMeidiland: {
+        ko: "알바 메이딜랜드",
+        en: "Alba Meidiland",
+        pixelImg: "./KakaoTalk_20261127_231230786.png",
+        desc: "3～10송이가 모여 피며 가지가 낮게 깔리고 잘 자란다. 1989년 프랑크푸르트 콩쿨 금상 수상.",
+        url: "https://www.ksponco.or.kr/olympicpark/galleryImgView.es?bid=0022&list_no=959&seq=1&thumb_size=b"
+      }
+    };
+
+    const gardens = [
+      {
+        id: 1,
+        name: "제우스화단",
+        x: 64.0,
+        y: 66.5,
+        flowers: [
+          FLOWERS.hinaarare,
+          FLOWERS.lovelyFairy,
+          FLOWERS.aspirinRose,
+          FLOWERS.georgeBest,
+          FLOWERS.goldenChappy,
+          FLOWERS.albaMeidiland
+        ]
+      },
+      { id: 2,  name: "헤라화단",       x: 66.2, y: 74.5, flowers: [] },
+      { id: 3,  name: "포세이돈화단",   x: 43.2, y: 73.5, flowers: [] },
+      { id: 4,  name: "데메테르화단",   x: 37.5, y: 59.5, flowers: [] },
+      { id: 5,  name: "아레스화단",     x: 54.5, y: 46.0, flowers: [] },
+      { id: 6,  name: "헤파이토스화단", x: 64.0, y: 44.5, flowers: [] },
+      { id: 7,  name: "아폴론화단",     x: 77.2, y: 50.0, flowers: [] },
+      { id: 8,  name: "아르테미스화단", x: 86.5, y: 58.0, flowers: [] },
+      { id: 9,  name: "아테나화단",     x: 78.5, y: 69.5, flowers: [] },
+      { id: 10, name: "디오니소스화단", x: 76.5, y: 86.0, flowers: [] },
+      { id: 11, name: "헤르메스화단",   x: 42.2, y: 33.5, flowers: [] },
+      { id: 12, name: "아프로디테화단", x: 34.0, y: 16.5, flowers: [] }
+    ];
+
+    const tabMeta = {
+      event: { title: "이벤트", desc: "이벤트 페이지 영역입니다." },
+      fortune: { title: "운세", desc: "운세 페이지 영역입니다." },
+      game: { title: "게임", desc: "게임 페이지 영역입니다." },
+      mygarden: { title: "나만의 화단", desc: "나만의 화단 페이지 영역입니다." }
+    };
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      const mainView = document.getElementById('mainView');
+      const subView = document.getElementById('subView');
+
+      if (tabName === 'main') {
+        mainView.style.display = 'flex';
+        subView.style.display = 'none';
+      } else {
+        mainView.style.display = 'none';
+        subView.style.display = 'block';
+        document.getElementById('subTitle').textContent = tabMeta[tabName].title;
+        document.getElementById('subDesc').textContent = tabMeta[tabName].desc;
+      }
+    }
+
+    function selectGarden(id) {
+      selectedGardenId = id;
+      const garden = gardens.find(g => g.id === id);
+      if (!garden) return;
+
+      buildPins();
+
+      document.getElementById('flowerDetailView').style.display = 'none';
+      document.getElementById('flowerListView').style.display = 'block';
+      renderFlowerList(garden);
+    }
+
+    function renderFlowerList(garden) {
+      document.getElementById('drawerBadge').textContent = `#${String(garden.id).padStart(2, '0')}`;
+      document.getElementById('drawerGardenName').textContent = garden.name;
+
+      const grid = document.getElementById('flowerListGrid');
+      grid.innerHTML = '';
+
+      if (garden.flowers.length === 0) {
+        return;
+      }
+
+      garden.flowers.forEach(flower => {
+        const row = document.createElement('div');
+        row.className = 'flower-row';
+        row.onclick = () => openFlowerDetail(garden, flower);
+
+        const left = document.createElement('div');
+        left.className = 'flower-left';
+
+        const frame = document.createElement('div');
+        frame.className = 'flower-sprite-frame';
+
+        const img = document.createElement('img');
+        img.src = flower.pixelImg;
+        img.alt = flower.ko;
+        img.className = 'pixelated';
+        frame.appendChild(img);
+
+        const nameBox = document.createElement('div');
+        nameBox.className = 'flower-name-box';
+        nameBox.innerHTML = `<span class="flower-ko">${flower.ko}(${flower.en})</span>`;
+
+        left.appendChild(frame);
+        left.appendChild(nameBox);
+
+        const btn = document.createElement('button');
+        btn.className = 'detail-link-btn';
+        btn.textContent = '자세히보기 >';
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openFlowerDetail(garden, flower);
+        };
+
+        row.appendChild(left);
+        row.appendChild(btn);
+        grid.appendChild(row);
+      });
+    }
+
+    function openFlowerDetail(garden, flower) {
+      document.getElementById('flowerListView').style.display = 'none';
+      const detailView = document.getElementById('flowerDetailView');
+      detailView.style.display = 'flex';
+
+      document.getElementById('detailGardenTag').textContent = garden.name;
+      document.getElementById('detailHeaderTitle').textContent = `${flower.ko}(${flower.en})`;
+      document.getElementById('detailKoName').textContent = `${flower.ko}(${flower.en})`;
+      document.getElementById('detailDesc').textContent = flower.desc;
+
+      const holder = document.getElementById('detailPhotoHolder');
+      holder.innerHTML = '';
+
+      const photo = document.createElement('img');
+      photo.src = flower.url;
+      photo.alt = flower.ko;
+      photo.onerror = () => {
+        holder.innerHTML = `<div class="photo-fallback">이미지를 불러올 수 없습니다.<br/><a href="${flower.url}" target="_blank" rel="noopener">사진 링크 열기</a></div>`;
+      };
+      holder.appendChild(photo);
+    }
+
+    function backToFlowerList() {
+      const garden = gardens.find(g => g.id === selectedGardenId);
+      const emptySpace = document.getElementById('emptyGardenSpace');
+      const listView = document.getElementById('flowerListView');
+      const detailView = document.getElementById('flowerDetailView');
+
+      detailView.style.display = 'none';
+
+      if (garden && garden.flowers.length > 0) {
+       if (emptySpace) emptySpace.style.display = 'none';
+       listView.style.display = 'block';
+       renderFlowerList(garden);
+      } else {
+      listView.style.display = 'block';
+      if (emptySpace) emptySpace.style.display = 'none';
+      if (garden) renderFlowerList(garden);
+       }
+    }
+
+    function stepGarden(delta) {
+      let next = selectedGardenId + delta;
+      if (next > gardens.length) next = 1;
+      if (next < 1) next = gardens.length;
+      selectGarden(next);
+    }
+
+    function togglePins() {
+      pinsVisible = !pinsVisible;
+      const btn = document.getElementById('togglePinsBtn');
+      btn.classList.toggle('active', pinsVisible);
+      btn.textContent = `핀 표시: ${pinsVisible ? 'ON' : 'OFF'}`;
+      pinLayer.classList.toggle('hidden', !pinsVisible);
+    }
+
+    function toggleLabels() {
+      labelsVisible = !labelsVisible;
+      const btn = document.getElementById('toggleLabelsBtn');
+      btn.classList.toggle('active', labelsVisible);
+      btn.textContent = `화단명: ${labelsVisible ? 'ON' : 'OFF'}`;
+      pinLayer.classList.toggle('no-labels', !labelsVisible);
+    }
+
+    function hash(x, y) {
+      let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function rect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function poly(points, fill, stroke = null, lineWidth = 1) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => {
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    function ellipse(cx, cy, rx, ry, fill, stroke = null) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    function drawPixelTree(x, y, scale = 1, variant = 0) {
+      const r = Math.round(8 * scale);
+      ellipse(x + 3, y + r - 1, r * 1.1, r * 0.45, 'rgba(22, 38, 15, 0.38)');
+      rect(x - 1, y + 2, 3, r, '#4a3222');
+      rect(x - 1, y + 2, 1, r, '#6d4c37');
+
+      const palettes = [
+        ['#1e4620', '#2e6f32', '#4ca64c', '#82d173'],
+        ['#26532b', '#3b823e', '#65b858', '#a3e07b'],
+        ['#3a5a28', '#568236', '#7cb342', '#aed581']
+      ];
+      const pal = palettes[variant % palettes.length];
+
+      ellipse(x, y, r, r * 0.85, pal[0]);
+      ellipse(x - 1, y - 1, r * 0.85, r * 0.72, pal[1]);
+      ellipse(x - 2, y - 2, r * 0.6, r * 0.5, pal[2]);
+      rect(x - 3, y - 4, 2, 2, pal[3]);
+    }
+
+    function drawPagoda(cx, cy) {
+      ellipse(cx, cy + 8, 15, 8, '#bcaaa4', '#5d4037');
+      ellipse(cx, cy + 7, 13, 6.5, '#efebe9');
+      const cols = [-10, -5, 0, 5, 10];
+      cols.forEach((dx, idx) => {
+        const dy = idx % 2 === 0 ? 1 : -1;
+        rect(cx + dx - 1, cy - 7 + dy, 2, 14, '#d7ccc8');
+        rect(cx + dx - 1, cy - 7 + dy, 1, 14, '#ffffff');
+      });
+      ellipse(cx, cy - 8, 15, 7, '#d7ccc8', '#6d4c41');
+      ellipse(cx, cy - 9, 14, 6, '#ffffff');
+      ellipse(cx, cy - 9, 8, 3.2, '#b0bec5');
+    }
+
+    function drawFountain(cx, cy, rx, ry, frame) {
+      ellipse(cx, cy + 1, rx + 2, ry + 1.5, '#8d6e63');
+      ellipse(cx, cy, rx, ry, '#eceff1', '#78909c');
+      ellipse(cx, cy, rx - 2.5, ry - 1.5, '#0288d1');
+      ellipse(cx, cy, rx - 4, ry - 2.5, '#29b6f6');
+      const wave = (frame % 2) * 1.5;
+      ellipse(cx, cy - 1, 3 + wave, 1.5 + wave * 0.5, null, '#e1f5fe');
+      rect(cx - 1, cy - 4 - (frame % 2), 2, 4, '#ffffff');
+    }
+
+    function drawColonnade(x1, y1, x2, y2) {
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        rect(px - 1, py - 10, 2, 11, '#d7ccc8');
+        rect(px - 1, py - 10, 1, 11, '#ffffff');
+      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1 - 2, y1 - 11);
+      ctx.lineTo(x2 + 2, y2 - 11);
+      ctx.stroke();
+    }
+
+    function drawVisitor(x, y, shirtColor) {
+      ellipse(x, y + 2, 2.5, 1.2, 'rgba(0,0,0,0.3)');
+      rect(x - 1, y - 3, 2, 2, '#ffccbc');
+      rect(x - 1, y - 1, 2, 2, shirtColor);
+      rect(x - 1, y + 1, 2, 1, '#263238');
+    }
+
+    function drawCar(x, y, color) {
+      ellipse(x + 8, y + 5, 11, 4, 'rgba(0,0,0,0.4)');
+      poly([[x, y], [x + 14, y + 4], [x + 14, y + 8], [x, y + 4]], color, '#263238', 1);
+      poly([[x + 3, y - 3], [x + 11, y - 1], [x + 12, y + 3], [x + 2, y + 1]], '#eceff1', '#263238', 1);
+    }
+
+    function renderScene() {
+      const animStep = Math.floor(tick / 18);
+
+      rect(0, 0, 640, 400, '#5a8f32');
+      for (let y = 0; y < 400; y += 4) {
+        for (let x = 0; x < 640; x += 4) {
+          const h = hash(x, y);
+          if (h < 0.22) rect(x, y, 4, 4, '#4e7d2b');
+          else if (h > 0.85) rect(x, y, 4, 4, '#6aa13d');
+        }
+      }
+
+      ctx.strokeStyle = '#a1887f';
+      ctx.lineWidth = 26;
+      ctx.beginPath();
+      ctx.arc(10, 48, 128, -0.3, 0.95);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f5f5f5';
+      ctx.lineWidth = 20;
+      ctx.beginPath();
+      ctx.arc(10, 48, 128, -0.3, 0.95);
+      ctx.stroke();
+
+      ellipse(362, 24, 72, 34, 'rgba(0,0,0,0.28)');
+      ellipse(358, 18, 68, 30, '#90a4ae', '#455a64');
+      ellipse(358, 12, 66, 26, '#cfd8dc');
+      ellipse(358, 8, 52, 18, '#eceff1');
+      ellipse(358, 6, 36, 11, '#ffffff');
+      ctx.strokeStyle = '#546e7a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(358, 16, 62, 23, 0, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      ctx.fillStyle = '#37474f';
+      ctx.font = 'bold 11px DungGeunMo';
+      ctx.fillText('올림픽홀', 337, 13);
+
+      ellipse(542, 112, 125, 54, 'rgba(0,0,0,0.25)');
+      ellipse(540, 106, 120, 48, '#b0bec5', '#546e7a');
+      ellipse(540, 100, 114, 42, '#e0e7eb');
+      ellipse(540, 94, 90, 30, '#f5f7f8');
+      ctx.strokeStyle = '#cfd8dc';
+      ctx.lineWidth = 1.5;
+      for (let rx = 450; rx <= 620; rx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(rx, 70);
+        ctx.quadraticCurveTo(rx + 8, 102, rx - 4, 136);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#455a64';
+      ctx.fillText('실내테니스장', 512, 106);
+
+      poly([[505, 18], [568, 10], [585, 28], [520, 36]], '#66bb6a', '#ffffff', 1.5);
+      poly([[574, 9], [636, 2], [640, 22], [591, 27]], '#66bb6a', '#ffffff', 1.5);
+
+      poly([[6, 152], [108, 188], [238, 150], [225, 138]], 'rgba(20, 32, 14, 0.35)');
+      poly([[4, 122], [125, 96], [225, 138], [104, 168]], '#e6dcd3', '#5d4037', 1.5);
+      poly([[4, 122], [104, 168], [104, 192], [4, 144]], '#bcaaa4', '#5d4037', 1.5);
+      poly([[104, 168], [225, 138], [225, 160], [104, 192]], '#8d6e63', '#5d4037', 1.5);
+      poly([[54, 114], [122, 99], [174, 121], [106, 138]], '#f5efe6', '#5d4037', 1.5);
+      poly([[54, 114], [106, 138], [106, 152], [54, 128]], '#d7ccc8', '#5d4037', 1.5);
+      poly([[106, 138], [174, 121], [174, 134], [106, 152]], '#a1887f', '#5d4037', 1.5);
+      ctx.fillStyle = '#3e2723';
+      ctx.font = 'bold 11px DungGeunMo';
+      ctx.fillText('K-아트홀', 64, 146);
+
+      poly([[196, 22], [234, 18], [364, 165], [312, 174]], '#e6be9a', '#8d6e63', 1.5);
+      for (let i = 1; i <= 14; i++) {
+        const t = i / 15;
+        const lx = 196 + (312 - 196) * t;
+        const ly = 22 + (174 - 22) * t;
+        const rx = 234 + (364 - 234) * t;
+        const ry = 18 + (165 - 18) * t;
+        ctx.strokeStyle = i % 2 === 0 ? '#b08463' : '#f7d9bc';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+      }
+      drawFountain(272, 84, 13, 7, animStep);
+
+      ellipse(404, 264, 218, 116, '#d7b290', '#6d4c41');
+      ellipse(404, 262, 214, 113, '#f3d3b3');
+      ellipse(404, 262, 184, 95, '#3b7a2a');
+
+      const rosePalettes = [
+        ['#b71c1c', '#e53935', '#ff5252'],
+        ['#ad1457', '#ec407a', '#ff80ab'],
+        ['#e65100', '#fb8c00', '#ffb74d'],
+        ['#f57f17', '#fdd835', '#fff59d'],
+        ['#cfd8dc', '#eceff1', '#ffffff']
+      ];
+
+      for (let y = 168; y <= 356; y += 3) {
+        for (let x = 220; x <= 588; x += 3) {
+          const dx = (x - 404) / 182;
+          const dy = (y - 262) / 93;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist <= 1.0 && dist >= 0.34) {
+            const wave = Math.sin(dx * 5.2 + dy * 3.1) + Math.cos(dy * 6.0 - dx * 2.5);
+            const ring = Math.abs(dist - 0.68);
+
+            if (ring < 0.045 || Math.abs(wave) < 0.14) {
+              rect(x, y, 3, 3, '#f3d3b3');
+            } else {
+              const sector = Math.abs(Math.floor((wave + dist * 4) * 2.2)) % rosePalettes.length;
+              const pal = rosePalettes[sector];
+              const h = hash(x, y + (animStep % 2) * 0.01);
+              const col = h < 0.35 ? pal[0] : (h < 0.78 ? pal[1] : pal[2]);
+              rect(x, y, 3, 3, col);
+            }
+          }
+        }
+      }
+
+      ellipse(404, 262, 184, 95, null, '#a1887f');
+      ellipse(404, 262, 124, 63, null, '#e6c29f');
+
+      drawFountain(554, 272, 15, 8, animStep);
+      drawFountain(284, 200, 15, 8, animStep + 1);
+      drawPagoda(532, 224);
+      drawPagoda(262, 244);
+      drawColonnade(542, 336, 588, 314);
+      drawColonnade(392, 344, 442, 344);
+
+      ellipse(404, 238, 62, 33, '#f3d3b3', '#8d6e63');
+      ellipse(404, 238, 50, 26, '#4caf50', '#2e7d32');
+      ellipse(404, 237, 46, 23, '#66bb6a');
+
+      const gx = 404, gy = 216, gr = 18;
+      ellipse(gx, gy + 18, 16, 6, 'rgba(0,0,0,0.35)');
+      for (let py = -gr; py <= gr; py++) {
+        for (let px = -gr; px <= gr; px++) {
+          if (px * px + py * py <= gr * gr) {
+            const waveY = Math.sin((px / gr) * Math.PI) * 4;
+            const isTop = py < waveY;
+            let color = isTop ? '#e53935' : '#1e88e5';
+            if (px < -5 && py < -5 && isTop) color = '#ff8a80';
+            if (px > 7 || py > 8) color = isTop ? '#b71c1c' : '#0d47a1';
+            rect(gx + px, gy + py, 1, 1, color);
+          }
+        }
+      }
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(380, 191, 48, 48);
+      ctx.strokeStyle = '#cfd8dc';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(380, 191); ctx.lineTo(390, 184);
+      ctx.moveTo(428, 191); ctx.lineTo(438, 184);
+      ctx.moveTo(390, 184); ctx.lineTo(438, 184);
+      ctx.lineTo(438, 232); ctx.lineTo(428, 239);
+      ctx.stroke();
+
+      poly([[0, 298], [302, 400], [0, 400]], '#546e7a');
+      poly([[0, 294], [314, 400], [302, 400], [0, 298]], '#cfd8dc');
+      ctx.strokeStyle = '#eceff1';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(0, 348);
+      ctx.lineTo(155, 400);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawCar(76, 354, '#cfd8dc');
+      drawCar(186, 386, '#37474f');
+
+      const trees = [
+        [18, 200, 1.3, 0], [54, 218, 1.35, 1], [28, 248, 1.25, 2], [72, 258, 1.3, 0],
+        [24, 286, 1.2, 0], [68, 302, 1.3, 1], [116, 318, 1.25, 2],
+        [168, 336, 1.3, 0], [220, 354, 1.35, 1], [272, 372, 1.2, 2],
+        [184, 86, 1.1, 1], [218, 122, 1.15, 0], [314, 126, 1.2, 2],
+        [445, 148, 1.25, 0], [492, 158, 1.15, 1], [592, 178, 1.2, 2],
+        [626, 338, 1.2, 0], [362, 382, 1.1, 1]
+      ];
+      trees.forEach(([tx, ty, sc, v]) => drawPixelTree(tx, ty, sc, v));
+
+      drawVisitor(262, 124, '#ff5252');
+      drawVisitor(270, 128, '#ffffff');
+      drawVisitor(352, 245, '#ffca28');
+      drawVisitor(458, 252, '#40c4ff');
+      drawVisitor(488, 292, '#ff80ab');
+      drawVisitor(568, 318, '#ffffff');
+
+      const current = gardens.find(g => g.id === selectedGardenId);
+      if (current) {
+        const cx = (current.x / 100) * 640;
+        const cy = (current.y / 100) * 400;
+        const pulse = (animStep % 2) * 3;
+        ellipse(cx, cy, 14 + pulse, 7 + pulse * 0.5, null, '#ffcf40');
+      }
+    }
+
+    function buildPins() {
+      pinLayer.innerHTML = '';
+      gardens.forEach(g => {
+        const pin = document.createElement('div');
+        pin.className = 'map-pin' + (g.id === selectedGardenId ? ' active' : '');
+        pin.style.left = g.x + '%';
+        pin.style.top = g.y + '%';
+        pin.innerHTML = `
+          <div class="pin-body">${g.id}</div>
+          <div class="pin-tip"></div>
+          <div class="pin-label">${g.name}</div>
+        `;
+        pin.onclick = () => selectGarden(g.id);
+        pinLayer.appendChild(pin);
+      });
+    }
+
+    function loop() {
+      tick++;
+      renderScene();
+      requestAnimationFrame(loop);
+    }
+
+    selectGarden(1);
+    loop();
+  </script>
+</body>
+</html>
